@@ -5,24 +5,23 @@ jenkins:
       users:
         - id: ${JENKINS_ADMIN_ID}
           password: ${JENKINS_ADMIN_PASSWORD}
-
   authorizationStrategy:
     loggedInUsersCanDoAnything:
       allowAnonymousRead: false
-
   nodes:
     - permanent:
         name: "built-in"
         labelString: "built-in"
 
-  unclassified:
-    githubPluginConfig:
-      hookUrl: "${JENKINS_NGROK_URL}/github-webhook/"
+unclassified:
+  githubPluginConfig:
+    hookUrl: "${JENKINS_NGROK_URL}/github-webhook/"
+
 jobs:
   - script: >
       pipelineJob('hello-demo') {
         triggers {
-          githubPush() 
+          githubPush()
         }
         definition {
           cps {
@@ -50,7 +49,7 @@ jobs:
                       }
                     }
                     steps {
-                      sh "mvn clean package -DskipTests"
+                      sh "mvn clean package"
                     }
                   }
                   stage("Build Docker Image") {

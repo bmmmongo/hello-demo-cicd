@@ -1,4 +1,4 @@
-FROM jenkins/jenkins:lts
+FROM jenkins/jenkins:2.504-jdk21
 USER root
 
 # Install Docker CLI
@@ -19,6 +19,3 @@ ENV CASC_JENKINS_CONFIG=/var/jenkins_home/casc.yml
 
 # Skip the setup wizard
 ENV JAVA_OPTS="-Djenkins.install.runSetupWizard=false"
-
-RUN usermod -aG docker jenkins
-USER jenkins
