@@ -39,6 +39,7 @@ jobs:
                     steps {
                       git branch: "brandon-branch",
                           url: "https://github.com/Quashed/hello-demo.git"
+                      stash name: "source-code", includes: "**/*" 
                     }
                   }
                   stage("Clean Build & Test") {
@@ -63,8 +64,22 @@ jobs:
                     steps {
                       sh """
                         docker rm -f hello-demo-app || true
-                        docker run -d -p 8081:8081 --name hello-demo-app hello-demo:latest
+                        docker run -d -p 8081:8081 \
+                            --name hello-demo-app \
+                            --network hello-demo-cicd_cicd-network \
+                            hello-demo:latest
                       """
+                    }
+                  }
+                  stage('Bruno API Tests') {
+                    agent { label "built-in" }
+                    steps {
+                        unstash "source-code"    // ← restore files from clone stage
+                        sh """
+                            sleep 10
+                            cd bruno
+                            npx @usebruno/cli run . --env ci
+                        """
                     }
                   }
                 }

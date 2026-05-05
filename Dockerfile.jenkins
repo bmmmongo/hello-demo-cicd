@@ -1,8 +1,10 @@
 FROM jenkins/jenkins:2.504-jdk21
 USER root
 
-# Install Docker CLI
-RUN apt-get update && apt-get install -y docker.io
+# Install Docker CLI and Node.js
+RUN apt-get update && apt-get install -y docker.io curl && \
+    curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
+    apt-get install -y nodejs
 
 # Install plugins
 COPY plugins.txt /usr/share/jenkins/plugins.txt
@@ -14,8 +16,10 @@ COPY casc.yml /var/jenkins_home/casc.yml
 # Copy init groovy scripts
 COPY init.groovy.d/ /var/jenkins_home/init.groovy.d/
 
-# Tell Jenkins where the JCasC file is
-ENV CASC_JENKINS_CONFIG=/var/jenkins_home/casc.yml
+# Fix permissions on sensitive files
+RUN chmod 600 /var/jenkins_home/casc.yml && \
+    chmod 700 /var/jenkins_home/init.groovy.d/ && \
+    chmod 600 /var/jenkins_home/init.groovy.d/fix-docker-socket.groovy
 
-# Skip the setup wizard
+ENV CASC_JENKINS_CONFIG=/var/jenkins_home/casc.yml
 ENV JAVA_OPTS="-Djenkins.install.runSetupWizard=false"
