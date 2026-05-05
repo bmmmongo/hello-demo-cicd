@@ -181,6 +181,11 @@ The **hello-demo** pipeline is already created and ready to run.
 
 ## Step 9: Test the Pipeline
 
+### First Time Setup Note
+After starting Jenkins for the first time, manually trigger
+the pipeline once by clicking Build Now. All subsequent pushes
+to brandon-branch will trigger automatically via webhook.
+
 Push a commit to `brandon-branch` on the hello-demo repo:
 ```powershell
 git commit -m "test pipeline trigger" --allow-empty
